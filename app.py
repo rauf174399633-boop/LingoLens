@@ -417,21 +417,39 @@ def page_demo():
         multi = [p[0] for p in pairs if len(p[0].strip()) >= 2][:8]
         clues = multi if multi else [p[0] for p in pairs[:8]]
 
+        CONFIDENCE_THRESHOLD = 90.0
+
         left, right = st.columns([1, 1])
         with left:
-            st.markdown(
-                f"""
-                <div class="result-card">
-                    <div class="result-small">Predicted language</div>
-                    <div class="result-lang">{lang}</div>
-                    <div class="result-conf">Confidence: {conf:.1f}%</div>
-                    <div class="result-clues">Top clues: {' &nbsp; '.join(
-                        f"<code>{c}</code>" for c in clues[:6]
-                    )}</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
+            if conf < CONFIDENCE_THRESHOLD:
+                st.markdown(
+                    f"""
+                    <div class="result-card" style="border: 1px solid #F59E0B;">
+                        <div class="result-small">Prediction status</div>
+                        <div class="result-lang" style="font-size: 34px; color: #FBBF24;">Unknown / Not Recognized</div>
+                        <div class="result-conf" style="color: #94A3B8;">Confidence too low ({conf:.1f}% &lt; {CONFIDENCE_THRESHOLD:.0f}%)</div>
+                        <div class="result-clues">
+                            Sorry, this text could not be reliably matched to any supported language.
+                            It may be a person's name, too short, or written in an unsupported script (such as Roman Urdu).
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+            else:
+                st.markdown(
+                    f"""
+                    <div class="result-card">
+                        <div class="result-small">Predicted language</div>
+                        <div class="result-lang">{lang}</div>
+                        <div class="result-conf">Confidence: {conf:.1f}%</div>
+                        <div class="result-clues">Top clues: {' &nbsp; '.join(
+                            f"<code>{c}</code>" for c in clues[:6]
+                        )}</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
         with right:
             st.subheader("Top 5 probabilities")
             order = np.argsort(proba)[::-1][:5]
