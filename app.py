@@ -417,20 +417,22 @@ def page_demo():
         multi = [p[0] for p in pairs if len(p[0].strip()) >= 2][:8]
         clues = multi if multi else [p[0] for p in pairs[:8]]
 
-        CONFIDENCE_THRESHOLD = 90.0
+        # Check if input has enough known language patterns or is an untrained language/name
+        known_ratio = len(row.col) / max(len(cleaned), 1)
+        is_untrained = (len(row.col) == 0) or (known_ratio < 0.85 and conf < 90.0)
 
         left, right = st.columns([1, 1])
         with left:
-            if conf < CONFIDENCE_THRESHOLD:
+            if is_untrained:
                 st.markdown(
-                    f"""
+                    """
                     <div class="result-card" style="border: 1px solid #F59E0B;">
                         <div class="result-small">Prediction status</div>
-                        <div class="result-lang" style="font-size: 34px; color: #FBBF24;">Unknown / Not Recognized</div>
-                        <div class="result-conf" style="color: #94A3B8;">Confidence too low ({conf:.1f}% &lt; {CONFIDENCE_THRESHOLD:.0f}%)</div>
+                        <div class="result-lang" style="font-size: 34px; color: #FBBF24;">Unknown / Not Trained</div>
+                        <div class="result-conf" style="color: #94A3B8;">Language not in trained dataset</div>
                         <div class="result-clues">
-                            Sorry, this text could not be reliably matched to any supported language.
-                            It may be a person's name, too short, or written in an unsupported script (such as Roman Urdu).
+                            Sorry, this text does not match any of the 17 languages this model was trained on
+                            (for example, it may be a person's name, Roman Urdu, or an unsupported script).
                         </div>
                     </div>
                     """,
